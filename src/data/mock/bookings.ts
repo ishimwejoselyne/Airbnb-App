@@ -1,0 +1,48 @@
+import type { MockBooking } from './types';
+
+export const bookings: MockBooking[] = [
+  {
+    id: 'booking-001',
+    checkIn: '2026-05-18T15:00:00.000Z',
+    checkOut: '2026-05-22T10:00:00.000Z',
+    guests: 2,
+    total: 880,
+    status: 'CONFIRMED',
+    createdAt: '2026-04-12T09:30:00.000Z',
+    userId: 'user-guest-001',
+    listingId: 'listing-002',
+  },
+  {
+    id: 'booking-002',
+    checkIn: '2026-06-04T15:00:00.000Z',
+    checkOut: '2026-06-10T10:00:00.000Z',
+    guests: 6,
+    total: 2460,
+    status: 'PENDING',
+    createdAt: '2026-05-03T16:10:00.000Z',
+    userId: 'user-guest-002',
+    listingId: 'listing-003',
+  },
+  {
+    id: 'booking-003',
+    checkIn: '2026-05-28T15:00:00.000Z',
+    checkOut: '2026-06-01T10:00:00.000Z',
+    guests: 4,
+    total: 660,
+    status: 'CONFIRMED',
+    createdAt: '2026-04-24T12:45:00.000Z',
+    userId: 'user-guest-001',
+    listingId: 'listing-004',
+  },
+  {
+    id: 'booking-004',
+    checkIn: '2026-04-10T15:00:00.000Z',
+    checkOut: '2026-04-14T10:00:00.000Z',
+    guests: 2,
+    total: 740,
+    status: 'CANCELLED',
+    createdAt: '2026-03-22T08:00:00.000Z',
+    userId: 'user-guest-002',
+    listingId: 'listing-001',
+  },
+];

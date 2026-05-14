@@ -1,6 +1,16 @@
-import type { Listing } from '../features/listings';
+import type { Listing, ListingHost } from '../features/listings';
+import { buildListingGallery } from '../features/listings/utils/buildListingGallery';
 
-export const listingsdata: Listing[] = [
+const HOST_POOL: ListingHost[] = [
+  { name: 'Amara K.', avatar: 'https://i.pravatar.cc/96?img=5' },
+  { name: 'James R.', avatar: 'https://i.pravatar.cc/96?img=12' },
+  { name: 'Sofia M.', avatar: 'https://i.pravatar.cc/96?img=9' },
+  { name: 'Daniel T.', avatar: 'https://i.pravatar.cc/96?img=15' },
+  { name: 'Yuki N.', avatar: 'https://i.pravatar.cc/96?img=32' },
+  { name: 'Elena V.', avatar: 'https://i.pravatar.cc/96?img=45' },
+];
+
+const baseListings: Array<Omit<Listing, 'images' | 'host'>> = [
   {
     id: '1',
     title: 'Ocean Breeze Villa',
@@ -54,7 +64,7 @@ export const listingsdata: Listing[] = [
     title: 'Beachfront Paradise',
     location: 'Maldives',
     price: 450,
-    rating: 5.0,
+    rating: 5,
     superhost: true,
     available: false,
     availableFrom: '2026-06-20',
@@ -73,4 +83,127 @@ export const listingsdata: Listing[] = [
     img: 'https://images.unsplash.com/photo-1516483638261-f4dbaf036963',
     category: 'mountain',
   },
+  {
+    id: '7',
+    title: 'Boutique hotel in Kigali',
+    location: 'Kigali, Rwanda',
+    price: 165,
+    rating: 4.85,
+    superhost: true,
+    available: true,
+    availableFrom: '2026-05-08',
+    img: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80',
+    category: 'city',
+  },
+  {
+    id: '8',
+    title: 'Hotel stay — city centre Kigali',
+    location: 'Nyarugenge, Kigali, Rwanda',
+    price: 142,
+    rating: 4.7,
+    superhost: false,
+    available: true,
+    availableFrom: '2026-05-11',
+    img: 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1200&q=80',
+    category: 'city',
+  },
+  {
+    id: '9',
+    title: 'Volcanoes view lodge',
+    location: 'Musanze, Rwanda',
+    price: 198,
+    rating: 4.95,
+    superhost: true,
+    available: true,
+    availableFrom: '2026-05-14',
+    img: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1200&q=80',
+    category: 'mountain',
+  },
+  {
+    id: '10',
+    title: 'Highland cabin near Virunga',
+    location: 'Kinigi, Musanze, Rwanda',
+    price: 175,
+    rating: 4.8,
+    superhost: true,
+    available: false,
+    availableFrom: '2026-05-22',
+    img: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80',
+    category: 'mountain',
+  },
+  {
+    id: '11',
+    title: 'Nyungwe forest mountain retreat',
+    location: 'Nyungwe, Rwanda',
+    price: 155,
+    rating: 4.75,
+    superhost: false,
+    available: true,
+    availableFrom: '2026-05-09',
+    img: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&q=80',
+    category: 'mountain',
+  },
+  {
+    id: '12',
+    title: 'Lake Kivu beach cottage',
+    location: 'Gisenyi (Rubavu), Rwanda',
+    price: 128,
+    rating: 4.82,
+    superhost: true,
+    available: true,
+    availableFrom: '2026-05-10',
+    img: 'https://images.unsplash.com/photo-1439066615861-d1af74d74000?auto=format&fit=crop&w=1200&q=80',
+    category: 'beach',
+  },
+  {
+    id: '13',
+    title: 'Lakeside beach house on Kivu',
+    location: 'Karongi, Rwanda',
+    price: 118,
+    rating: 4.68,
+    superhost: false,
+    available: true,
+    availableFrom: '2026-05-16',
+    img: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=80',
+    category: 'beach',
+  },
 ];
+
+const locationSuffixes = [
+  'Suite',
+  'Loft',
+  'Hideaway',
+  'Residence',
+  'Retreat',
+  'House',
+  'Stay',
+  'Studio',
+  'Cottage',
+  'Villa',
+];
+
+export const listingsdata: Listing[] = Array.from({ length: 50 }, (_, index) => {
+  const base = baseListings[index % baseListings.length];
+  const round = Math.floor(index / baseListings.length);
+  const id = String(index + 1);
+
+  const images = buildListingGallery(base.img, base.category);
+
+  return {
+    ...base,
+    id,
+    images,
+    host: HOST_POOL[index % HOST_POOL.length],
+    title:
+      index < baseListings.length
+        ? base.title
+        : `${base.title} ${locationSuffixes[index % locationSuffixes.length]}`,
+    price: base.price + round * 18,
+    rating: Number(Math.min(5, base.rating + (round % 3) * 0.03).toFixed(1)),
+    superhost: index % 4 === 0 ? true : base.superhost,
+    available: index % 5 !== 0,
+    availableFrom: `2026-${String(5 + (index % 4)).padStart(2, '0')}-${String(
+      10 + (index % 18)
+    ).padStart(2, '0')}`,
+  };
+});

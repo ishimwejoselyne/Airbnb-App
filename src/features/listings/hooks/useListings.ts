@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 import { listingsdata } from "../../../data/listings";
-import { useStore } from "../../../store/StoreContext";
+import { useStore } from "../../../store";
 
 const useListings = () => {
   const { state, dispatch } = useStore();

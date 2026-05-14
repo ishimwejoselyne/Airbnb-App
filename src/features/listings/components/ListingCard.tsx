@@ -1,20 +1,19 @@
+import { memo } from "react";
 import { motion } from "framer-motion";
 import { FaHeart, FaMapMarkerAlt, FaRegHeart, FaStar } from "react-icons/fa";
 import { Link } from "react-router-dom";
 
-import useFavorites from "../hooks/useFavorites";
 import type { Listing } from "../types";
 
 import styles from "./ListingCard.module.css";
 
 type ListingCardProps = {
   listing: Listing;
+  saved: boolean;
+  onToggleSave: (listing: Listing) => void;
 };
 
-export default function ListingCard({ listing }: ListingCardProps) {
-  const { toggle, isSaved } = useFavorites();
-  const saved = isSaved(listing.id);
-
+function ListingCard({ listing, saved, onToggleSave }: ListingCardProps) {
   return (
     <motion.article
       initial={{ opacity: 0, y: 20 }}
@@ -25,36 +24,53 @@ export default function ListingCard({ listing }: ListingCardProps) {
         listing.superhost ? styles.superhostCard : "",
       ].join(" ")}
     >
-      <div className={styles.media}>
-        <img src={listing.img} alt={listing.title} className={styles.image} />
+      <Link
+        className={styles.mediaLink}
+        to={`/listings/${listing.id}`}
+        aria-label={`View details for ${listing.title}`}
+      >
+        <div className={styles.media}>
+          <img src={listing.img} alt={listing.title} className={styles.image} />
 
-        <button
-          type="button"
-          onClick={() => toggle(listing.id, listing.title)}
-          className={[
-            styles.saveButton,
-            saved ? styles.saveButtonActive : "",
-          ].join(" ")}
-          aria-label={saved ? "Remove from saved" : "Save listing"}
-          aria-pressed={saved}
-        >
-          {saved ? <FaHeart /> : <FaRegHeart />}
-        </button>
+          <div className={styles.hostChip}>
+            <img
+              src={listing.host.avatar}
+              alt=""
+              width={32}
+              height={32}
+              className={styles.hostAvatar}
+            />
+            <span className={styles.hostName}>{listing.host.name}</span>
+          </div>
 
-        <div className={styles.badges}>
-          {listing.superhost && (
-            <span className={styles.superhost}>Superhost</span>
-          )}
-          <span
-            className={[
-              styles.availability,
-              listing.available ? styles.available : styles.unavailable,
-            ].join(" ")}
-          >
-            {listing.available ? "Available" : `From ${listing.availableFrom}`}
-          </span>
+          <div className={styles.badges}>
+            {listing.superhost && (
+              <span className={styles.superhost}>Superhost</span>
+            )}
+            <span
+              className={[
+                styles.availability,
+                listing.available ? styles.available : styles.unavailable,
+              ].join(" ")}
+            >
+              {listing.available ? "Available" : `From ${listing.availableFrom}`}
+            </span>
+          </div>
         </div>
-      </div>
+      </Link>
+
+      <button
+        type="button"
+        onClick={() => onToggleSave(listing)}
+        className={[
+          styles.saveButton,
+          saved ? styles.saveButtonActive : "",
+        ].join(" ")}
+        aria-label={saved ? "Remove from saved" : "Save listing"}
+        aria-pressed={saved}
+      >
+        {saved ? <FaHeart /> : <FaRegHeart />}
+      </button>
 
       <div className={styles.content}>
         <div className={styles.heading}>
@@ -85,3 +101,5 @@ export default function ListingCard({ listing }: ListingCardProps) {
     </motion.article>
   );
 }
+
+export default memo(ListingCard);

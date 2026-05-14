@@ -4,6 +4,11 @@ export type ListingCategory =
   | 'city'
   | 'countryside';
 
+export interface ListingHost {
+  name: string;
+  avatar: string;
+}
+
 export interface Listing {
   id: string;
   title: string;
@@ -14,5 +19,8 @@ export interface Listing {
   available: boolean;
   availableFrom: string; // ISO date string
   img: string;
+  /** When set, used for gallery and detail; first entry should match hero `img`. */
+  images?: string[];
   category: ListingCategory;
+  host: ListingHost;
 }

@@ -1,15 +1,17 @@
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ChangeEvent,
 } from "react";
 import { FaSearch } from "react-icons/fa";
+import debounce from "lodash/debounce";
 
-import { useStore } from "../../../store/StoreContext";
+import { useStore } from "../../../store";
 import SavedBadge from "./SavedBadge";
 
-import "../pages/ListingsPage.css";
+import "../screens/ListingsScreen.css";
 
 type SearchBarProps = {
   savedCount: number;
@@ -30,20 +32,29 @@ const SearchBar = ({
     inputRef.current?.focus();
   }, []);
 
+  const debouncedSetFilter = useMemo(
+    () =>
+      debounce((value: string) => {
+        dispatch({
+          type: "SET_FILTER",
+          payload: value,
+        });
+      }, 300),
+    [dispatch]
+  );
+
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setSearchValue(e.target.value);
+    const nextValue = e.target.value;
+
+    setSearchValue(nextValue);
+    debouncedSetFilter(nextValue);
   };
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      dispatch({
-        type: "SET_FILTER",
-        payload: searchValue,
-      });
-    }, 300);
-
-    return () => window.clearTimeout(timer);
-  }, [dispatch, searchValue]);
+    return () => {
+      debouncedSetFilter.cancel();
+    };
+  }, [debouncedSetFilter]);
 
   return (
     <div className="searchBar">
@@ -52,7 +63,7 @@ const SearchBar = ({
         <input
           ref={inputRef}
           type="text"
-          placeholder="Search by place, title, or category"
+          placeholder="Search by place, title, host, or category"
           value={searchValue}
           onChange={handleChange}
           className="searchInput"
